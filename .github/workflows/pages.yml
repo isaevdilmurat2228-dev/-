@@ -6,6 +6,7 @@ on:
     paths:
       - "ENT_v58.zip"
       - ".github/workflows/pages.yml"
+      - "scripts/patch_questions.py"
   workflow_dispatch:
 
 permissions:
@@ -26,21 +27,19 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Extract the original site archive without modifying its files
+      - name: Extract the site archive
         run: |
           mkdir -p _site
           unzip -q ENT_v58.zip -d _site
           test -f _site/index.html
-
+      - name: Filter malformed generated fill-in-the-blank questions
+        run: python scripts/patch_questions.py _site/index.html
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
